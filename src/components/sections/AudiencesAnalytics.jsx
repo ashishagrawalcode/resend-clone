@@ -1,8 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-const AudienceIcon = () => (
-  <svg fill="none" height="24" viewBox="0 0 24 24" width="24">
+/* ═══════════════════════════════════════════════
+   ICONS
+═══════════════════════════════════════════════ */
+const IconAudience = () => (
+  <svg fill="none" height="20" viewBox="0 0 24 24" width="20">
     <path d="M18.2228 9.23107H16.2418C14.9242 9.23107 13.8461 8.06799 13.8461 6.64645V5.35415C13.8461 3.93261 14.9242 2.76953 16.2418 2.76953H16.5274C17.845 2.76953 18.9231 3.93261 18.9231 5.35415V8.48551C18.9138 8.89308 18.6006 9.23107 18.2228 9.23107ZM16.2418 4.26066C15.6889 4.26066 15.2282 4.74776 15.2282 5.35415V6.64645C15.2282 7.2429 15.6797 7.73995 16.2418 7.73995H17.5317V5.35415C17.5317 4.7577 17.0803 4.26066 16.5182 4.26066H16.2418Z" fill="currentColor" />
     <path d="M9.39857 9.23107H7.23354C5.79354 9.23107 4.61536 8.06799 4.61536 6.64645V5.35415C4.61536 3.92267 5.79354 2.76953 7.23354 2.76953H7.53564C8.97564 2.76953 10.1538 3.92267 10.1538 5.35415V8.48551C10.1538 8.89308 9.81144 9.23107 9.39857 9.23107ZM7.23354 4.26066C6.61927 4.26066 6.12585 4.74776 6.12585 5.35415V6.64645C6.12585 7.25284 6.61927 7.73995 7.23354 7.73995H8.64333V5.35415C8.64333 4.7577 8.1499 4.26066 7.53564 4.26066H7.23354Z" fill="currentColor" />
     <path d="M14.0053 15.692H11.8442C10.4068 15.692 9.23077 14.5289 9.23077 13.1074V11.8151C9.23077 10.3935 10.4068 9.23047 11.8442 9.23047H12.1558C13.5932 9.23047 14.7692 10.3935 14.7692 11.8151V14.9464C14.7592 15.354 14.4174 15.692 14.0053 15.692ZM11.8442 10.7216C11.2411 10.7216 10.7385 11.2087 10.7385 11.8151V13.1173C10.7385 13.7237 11.2311 14.2108 11.8442 14.2108H13.2514V11.825C13.2514 11.2286 12.7589 10.7315 12.1458 10.7315H11.8442V10.7216Z" fill="currentColor" />
@@ -12,131 +15,236 @@ const AudienceIcon = () => (
   </svg>
 );
 
-const ChartLineIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+const IconChartLine = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="m19 9-5 5-4-4-3 3" />
   </svg>
 );
 
-/* Mock audience table rows */
-const CONTACTS = [
-  { name: "Sophia Carter", email: "sophia@xerox.com", tag: "Active", color: "#4ade80" },
-  { name: "Lucas Ferreira", email: "lucas@figma.com", tag: "Subscribed", color: "#60a5fa" },
-  { name: "Mia Tanaka", email: "mia@yahoo.com", tag: "Active", color: "#4ade80" },
-  { name: "Noah Williams", email: "noah@gmail.com", tag: "Unsubscribed", color: "#f87171" },
-  { name: "Isabella Andrade", email: "isa@linear.app", tag: "Active", color: "#4ade80" },
-];
+const IconChevron = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M6 9l6 6 6-6" />
+  </svg>
+);
 
-/* Mini bar-chart for analytics */
-const BAR_DATA = [42, 68, 55, 80, 60, 90, 74, 85, 62, 95, 71, 88];
+/* ═══════════════════════════════════════════════
+   ANIMATED BORDER TRACE — CSS-only comet effect
+   Uses a pseudo-overlay painted via conic-gradient
+   that rotates around the card border.
+═══════════════════════════════════════════════ */
+function TracedCard({ children, color = "#4ade80", delay = 0, className = "" }) {
+  return (
+    <div className={`tc-root ${className}`} style={{ "--tc-color": color, "--tc-delay": `${delay}s` }}>
+      {/* The rotating comet border layer */}
+      <div className="tc-border-trace" aria-hidden />
+      {/* Static base border */}
+      <div className="tc-border-base" aria-hidden />
+      {children}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════
+   MINI SPARKLINE SVG
+═══════════════════════════════════════════════ */
+function Sparkline({ data, color = "#4ade80", width = 80, height = 36 }) {
+  const max = Math.max(...data);
+  const min = Math.min(...data);
+  const pts = data.map((v, i) => {
+    const x = (i / (data.length - 1)) * width;
+    const y = height - ((v - min) / (max - min || 1)) * (height - 4) - 2;
+    return `${x},${y}`;
+  });
+  const polyline = pts.join(" ");
+  const area = `0,${height} ${polyline} ${width},${height}`;
+  return (
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={{ overflow: "visible" }}>
+      <defs>
+        <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={color} stopOpacity="0.25" />
+          <stop offset="100%" stopColor={color} stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <polygon points={area} fill="url(#sg)" />
+      <polyline points={polyline} fill="none" stroke={color} strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/* ═══════════════════════════════════════════════
+   LEFT CARD — Audience dashboard
+═══════════════════════════════════════════════ */
+const SPARKLINE_DATA = [12, 18, 14, 22, 19, 28, 24, 32, 29, 38, 34, 42];
 
 function AudienceCard({ visible }) {
-  return (
-    <div className="aa-card">
-      <div aria-hidden className="aa-card-shimmer" />
-      <div aria-hidden className="aa-card-mask" />
+  const [count, setCount] = useState(0);
+  const [unsub, setUnsub] = useState(0);
 
-      {/* Visual */}
-      <div className="aa-visual">
-        <div className="aa-table-wrap">
-          {/* Table header */}
-          <div className="aa-table-head">
-            <span>Name</span><span>Tag</span>
+  /* — count-up on visible — */
+  useEffect(() => {
+    if (!visible) return;
+    let f = 0;
+    const id = setInterval(() => {
+      f += 28;
+      if (f >= 1034) { setCount(1034); clearInterval(id); }
+      else setCount(f);
+    }, 16);
+    let u = 0;
+    const id2 = setInterval(() => {
+      u += 1;
+      if (u >= 5) { setUnsub(5); clearInterval(id2); }
+      else setUnsub(u);
+    }, 90);
+    return () => { clearInterval(id); clearInterval(id2); };
+  }, [visible]);
+
+  return (
+    <TracedCard color="#4ade80" delay={0.3}>
+      <div className="ac-inner">
+        {/* — Header row — */}
+        <div className="ac-header">
+          <div className="ac-avatar-box">
+            <div className="ac-avatar-glow" />
+            <IconAudience />
           </div>
-          {CONTACTS.map((c, i) => (
-            <div
-              key={c.email}
-              className="aa-table-row"
-              style={{
-                opacity: visible ? 1 : 0,
-                transform: visible ? "none" : "translateX(-8px)",
-                transition: `opacity 0.45s ease ${i * 0.07}s, transform 0.45s ease ${i * 0.07}s`,
-              }}
-            >
-              <div className="aa-contact">
-                <div className="aa-avatar" style={{ background: `hsl(${i * 47 + 200},60%,30%)` }}>
-                  {c.name.charAt(0)}
-                </div>
-                <div>
-                  <div className="aa-name">{c.name}</div>
-                  <div className="aa-email">{c.email}</div>
-                </div>
-              </div>
-              <span className="aa-tag" style={{ color: c.color, background: `${c.color}18` }}>{c.tag}</span>
+          <div className="ac-header-text">
+            <div className="ac-header-label">Audience</div>
+            <div className="ac-header-name">
+              Newsletter subscribers <IconChevron />
             </div>
-          ))}
+          </div>
         </div>
-        <div aria-hidden className="aa-visual-fade" />
-      </div>
 
-      {/* Copy */}
-      <div className="aa-copy">
-        <span className="aa-copy-icon"><AudienceIcon /></span>
-        <h3 className="aa-copy-title">Contact Management</h3>
-        <p className="aa-copy-desc">Import your list in minutes, regardless the size of your audience. Get full visibility of each contact and their personal attributes.</p>
-        <a href="#" className="aa-learn-more">Learn more →</a>
+        {/* — Stats row — */}
+        <div className="ac-stats-row">
+          <div className="ac-stat">
+            <div className="ac-stat-label">ALL CONTACTS</div>
+            <div className="ac-stat-value">
+              {visible ? count.toLocaleString() : "0"}
+            </div>
+          </div>
+          <div className="ac-stat">
+            <div className="ac-stat-label">UNSUBSCRIBED</div>
+            <div className="ac-stat-value">{visible ? unsub : "0"}</div>
+          </div>
+          <div className="ac-stat">
+            <div className="ac-stat-label">METRICS</div>
+            <div className="ac-stat-chart">
+              <Sparkline data={SPARKLINE_DATA} color="#4ade80" width={72} height={32} />
+            </div>
+          </div>
+          <div className="ac-stat ac-stat-blur">
+            <div className="ac-stat-label">AUDIE…</div>
+            <div className="ac-stat-value ac-blur">a91</div>
+          </div>
+        </div>
+
+        {/* — Fade mask on right — */}
+        <div className="ac-fade-right" aria-hidden />
+
+        {/* — Bottom copy — */}
+        <div className="ac-copy">
+          <div className="ac-copy-icon"><IconAudience /></div>
+          <h3 className="ac-copy-title">Contact Management</h3>
+          <p className="ac-copy-desc">
+            Import your list in minutes, regardless the size of your audience.
+            Get full visibility of each contact and their personal attributes.
+          </p>
+          <a href="#" className="ac-learn-more">Learn more →</a>
+        </div>
       </div>
-    </div>
+    </TracedCard>
   );
 }
 
+/* ═══════════════════════════════════════════════
+   RIGHT CARD — Analytics / Deliverability
+═══════════════════════════════════════════════ */
 function AnalyticsCard({ visible }) {
-  return (
-    <div className="aa-card">
-      <div aria-hidden className="aa-card-shimmer" />
-      <div aria-hidden className="aa-card-mask" />
+  const [delivPct, setDelivPct] = useState(0);
+  const [engPct, setEngPct] = useState(0);
 
-      {/* Visual */}
-      <div className="aa-visual">
-        <div className="aa-chart-wrap">
-          {/* Stats row */}
-          <div className="aa-stats-row">
-            {[
-              { label: "Open Rate", value: "68.4%", delta: "+4.2%", up: true },
-              { label: "Click Rate", value: "12.1%", delta: "+1.8%", up: true },
-              { label: "Bounced", value: "0.3%", delta: "-0.1%", up: false },
-            ].map((s) => (
-              <div key={s.label} className="aa-stat-cell">
-                <div className="aa-stat-label">{s.label}</div>
-                <div className="aa-stat-value">{s.value}</div>
-                <div className="aa-stat-delta" style={{ color: s.up ? "#4ade80" : "#f87171" }}>{s.delta}</div>
-              </div>
-            ))}
+  useEffect(() => {
+    if (!visible) return;
+    let d = 0;
+    const id1 = setInterval(() => {
+      d += 2;
+      if (d >= 98) { setDelivPct(98); clearInterval(id1); }
+      else setDelivPct(d);
+    }, 18);
+    let e = 0;
+    const id2 = setInterval(() => {
+      e += 1;
+      if (e >= 41) { setEngPct(41); clearInterval(id2); }
+      else setEngPct(e);
+    }, 30);
+    return () => { clearInterval(id1); clearInterval(id2); };
+  }, [visible]);
+
+  return (
+    <TracedCard color="#a78bfa" delay={0.5}>
+      <div className="an-inner">
+        {/* — Two-col metrics panel — */}
+        <div className="an-panels">
+
+          {/* Left panel: Deliverability */}
+          <div className="an-panel an-panel-left">
+            {/* green orb glow */}
+            <div className="an-glow-orb" aria-hidden />
+            <div className="an-panel-label">DELIVERABILITY</div>
+            <div className="an-pct">{visible ? delivPct : 0}%</div>
+            <div className="an-rows">
+              {[
+                { dot: "#4ade80", label: "Delivered", val: "3,204" },
+                { dot: "#f87171", label: "Bounced", val: "60" },
+              ].map(r => (
+                <div key={r.label} className="an-row">
+                  <span className="an-dot" style={{ background: r.dot, boxShadow: `0 0 6px ${r.dot}88` }} />
+                  <span className="an-row-label">{r.label}</span>
+                  <span className="an-row-val">{r.val}</span>
+                </div>
+              ))}
+            </div>
           </div>
-          {/* Bar chart */}
-          <div className="aa-bars">
-            {BAR_DATA.map((h, i) => (
-              <div
-                key={i}
-                className="aa-bar-col"
-                style={{
-                  height: visible ? `${h * 0.9}%` : "0%",
-                  transition: `height 0.7s cubic-bezier(0.4,0,0.2,1) ${i * 0.05}s`,
-                }}
-              />
-            ))}
-          </div>
-          {/* X-axis labels */}
-          <div className="aa-bar-labels">
-            {["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map((m) => (
-              <span key={m}>{m}</span>
-            ))}
+
+          {/* Right panel: Engagement (partially visible — fades) */}
+          <div className="an-panel an-panel-right">
+            <div className="an-panel-label">ENGAGEMENT</div>
+            <div className="an-pct an-pct-dim">{visible ? engPct : 0}%</div>
+            <div className="an-rows">
+              {[
+                { dot: "#60a5fa", label: "Opened", val: "" },
+                { dot: "#c084fc", label: "Clicked", val: "" },
+              ].map(r => (
+                <div key={r.label} className="an-row">
+                  <span className="an-dot" style={{ background: r.dot, boxShadow: `0 0 6px ${r.dot}88` }} />
+                  <span className="an-row-label">{r.label}</span>
+                </div>
+              ))}
+            </div>
+            {/* fade-out right panel to create "cropped" effect like screenshot */}
+            <div className="an-panel-fade" aria-hidden />
           </div>
         </div>
-        <div aria-hidden className="aa-visual-fade" />
-      </div>
 
-      {/* Copy */}
-      <div className="aa-copy">
-        <span className="aa-copy-icon"><ChartLineIcon /></span>
-        <h3 className="aa-copy-title">Broadcast Analytics</h3>
-        <p className="aa-copy-desc">Unlock powerful insights and understand exactly how your audience is interacting with your broadcast emails.</p>
-        <a href="#" className="aa-learn-more">Learn more →</a>
+        {/* — Bottom copy — */}
+        <div className="an-copy">
+          <div className="an-copy-icon"><IconChartLine /></div>
+          <h3 className="an-copy-title">Broadcast Analytics</h3>
+          <p className="an-copy-desc">
+            Unlock powerful insights and understand exactly how your audience
+            is interacting with your broadcast emails.
+          </p>
+          <a href="#" className="an-learn-more">Learn more →</a>
+        </div>
       </div>
-    </div>
+    </TracedCard>
   );
 }
 
+/* ═══════════════════════════════════════════════
+   ROOT SECTION
+═══════════════════════════════════════════════ */
 export default function AudiencesAnalytics() {
   const [visible, setVisible] = useState(false);
   const ref = useRef(null);
@@ -144,85 +252,321 @@ export default function AudiencesAnalytics() {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) setVisible(true); }, { threshold: 0.08 });
+    const obs = new IntersectionObserver(
+      ([e]) => { if (e.isIntersecting) setVisible(true); },
+      { threshold: 0.06 }
+    );
     obs.observe(el);
     return () => obs.disconnect();
   }, []);
 
+  const anim = (delay = 0) => ({
+    opacity: visible ? 1 : 0,
+    transform: visible ? "none" : "translateY(22px)",
+    transition: `opacity 0.65s ease ${delay}s, transform 0.65s ease ${delay}s`,
+  });
+
   return (
-    <section ref={ref} className="aa-section">
-      <h2
-        className="aa-title"
-        style={{ opacity: visible ? 1 : 0, transform: visible ? "none" : "translateY(20px)", transition: "opacity 0.6s ease, transform 0.6s ease" }}
-      >
-        Go beyond editing
-      </h2>
-      <p
-        className="aa-subtitle"
-        style={{ opacity: visible ? 1 : 0, transform: visible ? "none" : "translateY(16px)", transition: "opacity 0.6s ease 0.1s, transform 0.6s ease 0.1s" }}
-      >
+    <section ref={ref} className="aa-root">
+
+      <h2 className="aa-heading" style={anim(0)}>Go beyond editing</h2>
+      <p className="aa-sub" style={anim(0.08)}>
         Group and control your contacts in a simple and intuitive way.{" "}
         <br className="aa-br" />
         Straightforward analytics and reporting tools that will help you send better emails.
       </p>
 
-      <div
-        className="aa-grid"
-        style={{ opacity: visible ? 1 : 0, transform: visible ? "none" : "translateY(24px)", transition: "opacity 0.65s ease 0.2s, transform 0.65s ease 0.2s" }}
-      >
+      <div className="aa-grid" style={anim(0.18)}>
         <AudienceCard visible={visible} />
         <AnalyticsCard visible={visible} />
       </div>
 
       <style>{`
-        .aa-section, .aa-section * { font-family: var(--font-sans, 'Inter', sans-serif); box-sizing: border-box; }
-        .aa-section { max-width: 80rem; margin: 0 auto; padding: 5rem 1.5rem 4rem; }
-        .aa-title { font-size: clamp(2.5rem, 5vw, 3.5rem); font-weight: 400; letter-spacing: -0.04em; line-height: 1.18; color: #fff; margin: 0 0 1rem; }
-        .aa-subtitle { font-size: clamp(0.9375rem, 1.3vw, 1.0625rem); color: rgba(255,255,255,0.48); line-height: 1.65; margin: 0 0 3rem; max-width: 64ch; letter-spacing: -0.01em; }
-        .aa-br { display: none; } @media (min-width: 640px) { .aa-br { display: block; } }
-        .aa-grid { display: grid; grid-template-columns: 1fr; gap: 2rem; }
-        @media (min-width: 1024px) { .aa-grid { grid-template-columns: 1fr 1fr; gap: 1.5rem; } }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-        /* Card */
-        .aa-card { position: relative; display: flex; flex-direction: column; border-radius: 1.5rem; border: 1px solid rgba(255,255,255,0.09); border-bottom: none; overflow: hidden; background: #050508; }
-        .aa-card-shimmer { position: absolute; left: 50%; top: 0; transform: translateX(-50%) translateY(-50%); height: 1px; width: 180px; pointer-events: none; z-index: 10; background: linear-gradient(90deg, transparent 0%, rgba(200,200,200,0.55) 50%, transparent 100%); }
-        .aa-card-mask { pointer-events: none; position: absolute; inset: -1px; z-index: 1; background: linear-gradient(to bottom, transparent 0%, transparent 48%, #050508 80%, #050508 100%); }
+        /* ── Root ── */
+        .aa-root *, .aa-root *::before, .aa-root *::after {
+          box-sizing: border-box;
+          font-family: 'Inter', system-ui, sans-serif;
+        }
+        .aa-root {
+          background: #050505;
+          color: #fff;
+          max-width: 80rem;
+          margin: 0 auto;
+          padding: 5.5rem 1.5rem 5rem;
+          -webkit-font-smoothing: antialiased;
+        }
 
-        /* Visual */
-        .aa-visual { position: relative; height: 320px; overflow: hidden; flex-shrink: 0; }
-        .aa-visual-fade { position: absolute; inset: 0; pointer-events: none; z-index: 2; background: linear-gradient(to bottom, transparent 0%, transparent 50%, rgba(5,5,8,0.92) 80%, rgb(5,5,8) 100%); }
+        /* ── Heading ── */
+        .aa-heading {
+          font-size: clamp(2.4rem, 5vw, 3.5rem);
+          font-weight: 400;
+          letter-spacing: -0.04em;
+          line-height: 1.14;
+          color: #fff;
+          margin: 0 0 1rem;
+        }
+        .aa-sub {
+          font-size: clamp(0.9rem, 1.3vw, 1.0625rem);
+          font-weight: 400;
+          line-height: 1.65;
+          color: rgba(255,255,255,0.42);
+          margin: 0 0 3.5rem;
+          max-width: 60ch;
+          letter-spacing: -0.01em;
+        }
+        .aa-br { display: none; }
+        @media (min-width: 640px) { .aa-br { display: block; } }
 
-        /* Table */
-        .aa-table-wrap { padding: 2rem 1.5rem 0; }
-        .aa-table-head { display: flex; justify-content: space-between; font-size: 0.6875rem; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 0.06em; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.06); margin-bottom: 0.375rem; }
-        .aa-table-row { display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
-        .aa-contact { display: flex; align-items: center; gap: 0.625rem; min-width: 0; }
-        .aa-avatar { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.6875rem; font-weight: 600; color: rgba(255,255,255,0.8); flex-shrink: 0; }
-        .aa-name { font-size: 0.8125rem; color: rgba(255,255,255,0.75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
-        .aa-email { font-size: 0.6875rem; color: rgba(255,255,255,0.3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
-        .aa-tag { font-size: 0.6875rem; font-weight: 500; padding: 0.2rem 0.5rem; border-radius: 0.4rem; white-space: nowrap; flex-shrink: 0; }
+        /* ── Grid ── */
+        .aa-grid {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 1.5rem;
+        }
+        @media (min-width: 1024px) {
+          .aa-grid { grid-template-columns: 1fr 1fr; }
+        }
 
-        /* Chart */
-        .aa-chart-wrap { padding: 1.5rem 1.5rem 0; display: flex; flex-direction: column; gap: 1rem; }
-        .aa-stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
-        .aa-stat-cell { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 0.625rem; padding: 0.625rem 0.75rem; }
-        .aa-stat-label { font-size: 0.6875rem; color: rgba(255,255,255,0.3); margin-bottom: 0.25rem; }
-        .aa-stat-value { font-size: 1.0625rem; font-weight: 600; color: #fff; letter-spacing: -0.03em; }
-        .aa-stat-delta { font-size: 0.6875rem; font-weight: 500; margin-top: 0.125rem; }
-        .aa-bars { display: flex; align-items: flex-end; gap: 4px; height: 100px; padding: 0 0.25rem; }
-        .aa-bar-col { flex: 1; background: rgba(255,255,255,0.12); border-radius: 3px 3px 0 0; min-height: 4px; transition: height 0.7s cubic-bezier(0.4,0,0.2,1); }
-        .aa-bar-labels { display: flex; gap: 4px; font-size: 0.5625rem; color: rgba(255,255,255,0.25); }
-        .aa-bar-labels span { flex: 1; text-align: center; }
+        /* ═══════════════════════════════════════
+           TRACED CARD — animated border comet
+        ═══════════════════════════════════════ */
+        @property --tc-angle {
+          syntax: '<angle>';
+          initial-value: 0deg;
+          inherits: false;
+        }
+        @keyframes tc-spin {
+          to { --tc-angle: 360deg; }
+        }
 
-        /* Copy */
-        .aa-copy { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 0.75rem; padding: 0 2rem 2.25rem; }
-        .aa-copy-icon { color: rgba(255,255,255,0.7); margin-top: 0.25rem; }
-        .aa-copy-title { font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.025em; color: #fff; margin: 0; }
-        .aa-copy-desc { font-size: 0.875rem; line-height: 1.65; color: rgba(255,255,255,0.45); margin: 0; max-width: 38ch; }
-        .aa-learn-more { font-size: 0.875rem; font-weight: 500; color: rgba(255,255,255,0.7); text-decoration: none; display: inline-flex; width: fit-content; transition: color 0.18s; }
-        .aa-learn-more:hover { color: #fff; }
+        .tc-root {
+          position: relative;
+          border-radius: 20px;
+          /* No overflow:hidden so glow can bleed slightly */
+          isolation: isolate;
+        }
 
-        @media (max-width: 640px) { .aa-section { padding: 3rem 1rem 3rem; } .aa-copy { padding: 0 1.25rem 1.75rem; } }
+        /* Static border — very subtle */
+        .tc-border-base {
+          position: absolute; inset: 0;
+          border-radius: inherit;
+          border: 1px solid rgba(255,255,255,0.08);
+          pointer-events: none; z-index: 1;
+        }
+
+        /* Animated comet border — rotates conic gradient around perimeter */
+        .tc-border-trace {
+          position: absolute; inset: -1px;
+          border-radius: inherit;
+          pointer-events: none; z-index: 2;
+          background: conic-gradient(
+            from var(--tc-angle),
+            transparent 0deg,
+            transparent 290deg,
+            var(--tc-color, #4ade80) 330deg,
+            rgba(255,255,255,0.85) 345deg,
+            var(--tc-color, #4ade80) 355deg,
+            transparent 360deg
+          );
+          /* Mask so only the 1px border ring is visible */
+          -webkit-mask:
+            linear-gradient(#fff 0 0) content-box,
+            linear-gradient(#fff 0 0);
+          -webkit-mask-composite: xor;
+          mask-composite: exclude;
+          padding: 1px;
+          animation: tc-spin 4s linear infinite;
+          animation-delay: var(--tc-delay, 0s);
+          /* outer glow matching comet color */
+          filter: drop-shadow(0 0 6px var(--tc-color, #4ade80));
+        }
+
+        /* ═══════════════════════════════════════
+           AUDIENCE CARD
+        ═══════════════════════════════════════ */
+        .ac-inner {
+          position: relative; z-index: 3;
+          background: #080808;
+          border-radius: 20px;
+          overflow: hidden;
+          display: flex; flex-direction: column;
+        }
+
+        /* Header */
+        .ac-header {
+          display: flex; align-items: center; gap: 14px;
+          padding: 28px 28px 20px;
+        }
+        .ac-avatar-box {
+          position: relative;
+          width: 52px; height: 52px; border-radius: 12px;
+          background: #0f1a0f;
+          border: 1px solid rgba(74,222,128,0.2);
+          display: flex; align-items: center; justify-content: center;
+          color: #4ade80; flex-shrink: 0;
+        }
+        .ac-avatar-glow {
+          position: absolute; inset: 0; border-radius: inherit;
+          background: radial-gradient(circle at 50% 40%, rgba(74,222,128,0.20) 0%, transparent 70%);
+        }
+        .ac-header-text { display: flex; flex-direction: column; gap: 3px; }
+        .ac-header-label { font-size: 12px; color: rgba(255,255,255,0.35); }
+        .ac-header-name {
+          font-size: 17px; font-weight: 600;
+          color: #fff; letter-spacing: -0.025em;
+          display: flex; align-items: center; gap: 5px;
+          cursor: pointer;
+        }
+        .ac-header-name:hover { color: rgba(255,255,255,0.85); }
+
+        /* Stats */
+        .ac-stats-row {
+          display: flex; align-items: flex-start; gap: 0;
+          padding: 0 28px 8px;
+          position: relative; overflow: hidden;
+        }
+        .ac-stat {
+          flex: 1; padding-right: 20px;
+          border-right: 1px solid rgba(255,255,255,0.06);
+          margin-right: 20px;
+        }
+        .ac-stat:last-child { border-right: none; margin-right: 0; padding-right: 0; }
+        .ac-stat-label {
+          font-size: 10px; font-weight: 600;
+          color: rgba(255,255,255,0.28);
+          letter-spacing: 0.07em;
+          text-transform: uppercase;
+          margin-bottom: 6px;
+        }
+        .ac-stat-value {
+          font-size: 22px; font-weight: 600;
+          color: #fff; letter-spacing: -0.04em;
+          font-variant-numeric: tabular-nums;
+        }
+        .ac-stat-chart { display: flex; align-items: flex-end; padding-top: 2px; }
+        .ac-blur { filter: blur(5px); user-select: none; }
+        .ac-fade-right {
+          position: absolute; right: 0; top: 0; bottom: 0;
+          width: 80px;
+          background: linear-gradient(to right, transparent, #080808 80%);
+          pointer-events: none;
+        }
+
+        /* Bottom copy */
+        .ac-copy {
+          padding: 20px 28px 28px;
+          border-top: 1px solid rgba(255,255,255,0.05);
+          display: flex; flex-direction: column; gap: 8px;
+        }
+        .ac-copy-icon { color: rgba(255,255,255,0.55); }
+        .ac-copy-title { font-size: 16px; font-weight: 600; letter-spacing: -0.025em; color: #fff; margin: 0; }
+        .ac-copy-desc  { font-size: 13.5px; line-height: 1.65; color: rgba(255,255,255,0.4); margin: 0; max-width: 38ch; }
+        .ac-learn-more { font-size: 13.5px; font-weight: 500; color: rgba(255,255,255,0.6); text-decoration: none; width: fit-content; transition: color 0.15s; }
+        .ac-learn-more:hover { color: #fff; }
+
+        /* ═══════════════════════════════════════
+           ANALYTICS CARD
+        ═══════════════════════════════════════ */
+        .an-inner {
+          position: relative; z-index: 3;
+          background: #080808;
+          border-radius: 20px;
+          overflow: hidden;
+          display: flex; flex-direction: column;
+        }
+
+        /* Two-panel metrics */
+        .an-panels {
+          display: flex;
+          overflow: hidden;
+          position: relative;
+        }
+        .an-panel {
+          flex: 1;
+          padding: 28px 28px 24px;
+          position: relative;
+          display: flex; flex-direction: column; gap: 10px;
+        }
+        .an-panel-left  { border-right: 1px solid rgba(255,255,255,0.06); }
+        .an-panel-right { opacity: 0.7; }
+
+        /* Green orb glow behind deliverability */
+        .an-glow-orb {
+          position: absolute;
+          top: 20px; left: 50%;
+          transform: translateX(-50%);
+          width: 200px; height: 180px;
+          border-radius: 50%;
+          background: radial-gradient(ellipse at center,
+            rgba(74,222,128,0.22) 0%,
+            rgba(74,222,128,0.08) 40%,
+            transparent 70%);
+          pointer-events: none; z-index: 0;
+          animation: anGlowPulse 3s ease-in-out infinite;
+        }
+        @keyframes anGlowPulse {
+          0%,100% { opacity: 0.8; transform: translateX(-50%) scale(1);   }
+          50%      { opacity: 1.0; transform: translateX(-50%) scale(1.08); }
+        }
+
+        .an-panel-label {
+          font-size: 10px; font-weight: 600;
+          color: rgba(255,255,255,0.28);
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          position: relative; z-index: 1;
+        }
+        .an-pct {
+          font-size: 52px; font-weight: 600;
+          letter-spacing: -0.05em;
+          color: #fff; line-height: 1;
+          font-variant-numeric: tabular-nums;
+          position: relative; z-index: 1;
+        }
+        .an-pct-dim { color: rgba(255,255,255,0.55); font-size: 48px; }
+
+        .an-rows {
+          display: flex; flex-direction: column; gap: 10px;
+          position: relative; z-index: 1;
+        }
+        .an-row {
+          display: flex; align-items: center; gap: 8px;
+          font-size: 13.5px;
+        }
+        .an-dot {
+          width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+        }
+        .an-row-label { color: rgba(255,255,255,0.72); flex: 1; }
+        .an-row-val   { color: rgba(255,255,255,0.55); font-variant-numeric: tabular-nums; font-size: 13px; }
+
+        /* fade right panel edges */
+        .an-panel-fade {
+          position: absolute; inset: 0;
+          background: linear-gradient(to right, transparent 40%, #080808 95%);
+          pointer-events: none;
+        }
+
+        /* Bottom copy */
+        .an-copy {
+          padding: 20px 28px 28px;
+          border-top: 1px solid rgba(255,255,255,0.05);
+          display: flex; flex-direction: column; gap: 8px;
+        }
+        .an-copy-icon  { color: rgba(255,255,255,0.55); }
+        .an-copy-title { font-size: 16px; font-weight: 600; letter-spacing: -0.025em; color: #fff; margin: 0; }
+        .an-copy-desc  { font-size: 13.5px; line-height: 1.65; color: rgba(255,255,255,0.4); margin: 0; max-width: 38ch; }
+        .an-learn-more { font-size: 13.5px; font-weight: 500; color: rgba(255,255,255,0.6); text-decoration: none; width: fit-content; transition: color 0.15s; }
+        .an-learn-more:hover { color: #fff; }
+
+        /* ═══ RESPONSIVE ═══ */
+        @media (max-width: 640px) {
+          .aa-root { padding: 3.5rem 1rem 3.5rem; }
+          .ac-header, .ac-stats-row, .ac-copy,
+          .an-panel, .an-copy { padding-left: 20px; padding-right: 20px; }
+          .an-pct { font-size: 40px; }
+        }
       `}</style>
     </section>
   );
